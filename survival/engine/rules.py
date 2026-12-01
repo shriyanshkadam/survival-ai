@@ -31,7 +31,7 @@ class Intent:
     injury_effects: list[dict] = field(default_factory=list)
     effort: str = "light"
     stress: str = "none"
-
+    kind: str = "action"
 
 def resolve(state, intent, rng, env=None):
     rejected = []

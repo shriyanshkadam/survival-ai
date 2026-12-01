@@ -3,3 +3,6 @@
 __pycache__/
 .pytest_cache/
 data/logs/
+data/guard_cases_private.jsonl
+data/*private*
+probe_results/

@@ -23,7 +23,7 @@ def test_high_temperature_and_outcome_in_prompt():
     narrate(llm, game, intent, result, "rest a bit")
     call = llm.calls[0]
     assert call["temperature"] >= 0.4
-    assert "success" in call["messages"][1]["content"]
+    assert "it worked" in call["messages"][1]["content"]
 
 
 def test_empty_narration_falls_back():

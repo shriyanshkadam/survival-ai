@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from survival.engine.clock import hour_at, phase_of_day, sky_phase
 from survival.engine.game import Game
-from survival.llm.factory import build_llm, build_guard_llm
+from survival.llm.factory import build_checker_llm, build_guard_llm, build_llm
 from survival.pipeline.turn import play_text
 from pathlib import Path
 from survival.llm.base import LLMUnavailable
@@ -16,12 +16,15 @@ from survival.pipeline.narrator import fallback_opening, narrate_opening
 from survival.pipeline.session_log import SessionLogger
 from survival.version import VERSION
 from survival.engine.needs import temp_word
+from survival.engine.state import Phase
+from survival.pipeline.ending import narrate_ending, why_lines
 
 load_dotenv()
 
 app = FastAPI()
 llm = build_llm()
 guard_llm = build_guard_llm()
+checker_llm = build_checker_llm()
 print("Providers:", [p.name for p in llm.providers], flush=True)
 games = {}
 loggers = {}
@@ -91,6 +94,14 @@ def new_game():
         "opening": opening,
     }
 
+def build_ending(game):
+    if game.state.phase == Phase.PLAYING:
+        return None
+    if getattr(game, "ending", None) is None:
+        game.ending = {"phase": game.state.phase.value, "story": narrate_ending(llm, game),
+                       "why": why_lines(game)}
+    return game.ending
+
 @app.post("/api/turn")
 def take_turn(req: TurnRequest):
     game = games.get(req.game_id)
@@ -102,6 +113,9 @@ def take_turn(req: TurnRequest):
     if len(text) > MAX_INPUT_LENGTH:
         raise HTTPException(status_code=400, detail="That action is too long.")
     last_seen[req.game_id] = time.monotonic()
+    if game.state.phase != Phase.PLAYING:
+        return {"ok": False, "outcome": "rejected", "narrative": "The story is over. Start a new game.",
+                "state": snapshot(game), "ending": build_ending(game)}
     if game.state.turn >= MAX_TURNS:
         return {
             "ok": False,
@@ -110,7 +124,7 @@ def take_turn(req: TurnRequest):
             "state": snapshot(game),
         }
     try:
-        out = play_text(game, llm, text, loggers.get(req.game_id), guard_llm=guard_llm)
+        out = play_text(game, llm, text, loggers.get(req.game_id), guard_llm=guard_llm,checker_llm=checker_llm)
     except (RuntimeError, LLMUnavailable):
         raise HTTPException(status_code=502, detail="The simulator hit a problem. Try again.")
     except Exception:
@@ -121,6 +135,7 @@ def take_turn(req: TurnRequest):
         "outcome": out.get("outcome"),
         "narrative": out["narrative"],
         "state": snapshot(game),
+        "ending": build_ending(game),
     }
 
 @app.get("/api/version")
