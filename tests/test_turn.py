@@ -63,3 +63,19 @@ def test_strikes_warn_first_then_cost_sanity():
     play_text(game, llm, "do something odd", guard_llm=guard)
     assert game.state.sanity == before - 5
     assert game.state.turn == 0
+
+def test_wish_costs_no_turn():
+    game = Game(seed=1)
+    llm = MockLLM(['{"kind": "wish", "understood": true, "description": "become a god"}'])
+    out = play_text(game, llm, "I am god I get full health")
+    assert out["ok"] is False and game.state.turn == 0 and len(game.log.events) == 0
+
+
+def test_give_up_needs_confirmation():
+    game = Game(seed=1)
+    reply = '{"kind": "give_up", "understood": true, "description": "give up"}'
+    llm = MockLLM([reply, reply])
+    play_text(game, llm, "I give up")
+    assert game.state.phase.value == "playing"
+    play_text(game, llm, "I give up")
+    assert game.state.phase.value == "gave_up"

@@ -17,3 +17,13 @@ Decision 8 (Major Decision): To keep the LLM dynamic and ready for every situati
 Decision 9: Make text bolder and larger for better visibility in bright sky times(like day)
 
 Decision 10: Overhaul the GUI for better aesthetics and more visually appealing
+
+Decision 11: Add LLM based guardrails for checking and flagging sexual, minor related, distress and jailbreak inputs and outputs(output part yet to be implemented)
+
+Decision 12: Rework the warmth to temperature
+
+Decision 13: Parser supervisor (NOT YET IMPLEMENTED)
+A second stage after the action parser checks the parsed intent against the inventory and the player's words, for example an action that needs a tool the player does not have. It can only propose a corrected intent. The engine still validates everything and the LLM never changes numbers or rolls.
+
+Decision 14: Briefer between engine and narrator
+A plain-code step turns the engine's result into a short brief: what happened, what changed, what did not happen and a player-safe reason, which items may be named, and facts from a small lookup over the engine's own tables.

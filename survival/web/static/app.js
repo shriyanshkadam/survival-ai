@@ -95,10 +95,15 @@ async function startGame() {
   }
 }    
 
-function endGame(phase) {
+function endGame(phase, ending) {
   input.disabled = true;
   sendBtn.disabled = true;
-  addEntry(null, phase === "dead" ? "You did not make it." : "You made it out.", "");
+  if (ending && ending.story) addEntry(null, ending.story, "ending");
+  const titles = { dead: "You did not make it.", gave_up: "You stopped trying.", escaped: "You made it out." };
+  addEntry(null, titles[phase] || "The story is over.", "");
+  if (ending && ending.why) {
+    for (const line of ending.why) addEntry(null, line, "why");
+  }
   const again = document.createElement("button");
   again.type = "button";
   again.textContent = "New game";
@@ -124,7 +129,7 @@ form.addEventListener("submit", async (event) => {
     renderState(out.state);
     logEl.scrollTop = logEl.scrollHeight;
     if (out.state.phase !== "playing") {
-      endGame(out.state.phase);
+      endGame(out.state.phase, out.ending);
       busy = false;
       return;
     }
@@ -145,6 +150,7 @@ const CLOUDS = {
   dusk: { n: 4, a: 50, b: 68, c: "rgba(255,140,110,.34)", w: [70, 140], blur: 3 },
   night: { n: 0 },
 };
+
 
 function addClouds(layer, f) {
   for (let i = 0; i < f.n; i++) {

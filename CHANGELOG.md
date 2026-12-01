@@ -1,5 +1,21 @@
 # Update log
 
+## v0.1.0 (Ending Update)
+**MAIN FEATURES**
+- Added endings: a hidden search window of 1 to 3 in-game days is rolled at the start, and the chance of being rescued depends on the starting scenario. A successful signal raises the odds for one search day. Besides dying, you can be rescued or have the search called off, and each ending shows why.
+- Added giving up (it asks for confirmation first)
+- Reworked "warmth" into temperature (heat raises thirst, cold raises hunger)
+- Made sanity recoverable by resting
+- Statements that aren't actions, like "I am god" or "lol", now get an in-world reply and cost no turn
+
+**BACKGROUND FEATURES** (Major LLM pipeline improvements)
+- Added a briefer between the engine and the narrator for better narrator output
+- Added a checker after the narrator that catches wrong or invented details and rewrites the story once
+- Added a check after the parser that rejects fantasy or unsourced items before the engine
+- Each pipeline now has its own set of LLM models, with one shared last-resort fallback (never used for security)
+- Prompt rework for the parser, narrator and guard
+
+
 ## v0.0.2 (Security Update)
 **MAIN FEATURE**
 - This version has deployed security guardrails which flags any innapropriate, self harm or jailbreak attempts.

@@ -42,7 +42,6 @@ copy .env.example .env
 ```
 Put your own API key in `.env` (never commit it). Then:
 ```
-python -m pytest
 python -m uvicorn survival.web.app:app --reload
 ```
 Open http://127.0.0.1:8000

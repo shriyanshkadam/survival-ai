@@ -234,3 +234,6 @@ button:hover { border-color: var(--tx); }
 @media (prefers-reduced-motion: reduce) {
   #vignette { animation: none; opacity: calc(var(--vig, 0) * 0.8); }
 }
+
+.entry.ending .story-text { font-size: 17px; }
+.entry.why .story-text { color: var(--mu); font-size: 14px; }

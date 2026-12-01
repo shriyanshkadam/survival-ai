@@ -69,3 +69,8 @@ def test_prompt_has_low_temperature_and_inventory():
     call = llm.calls[0]
     assert call["temperature"] <= 0.2
     assert "empty bottle" in call["messages"][1]["content"]
+
+def test_unknown_kind_falls_back_to_action():
+    llm = MockLLM(['{"kind": "dance", "description": "wait"}'])
+    intent, error = parse_action(llm, "wait", GameState())
+    assert intent.kind == "action"

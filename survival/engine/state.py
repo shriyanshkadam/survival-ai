@@ -7,6 +7,8 @@ class Phase(Enum):
     PLAYING = "playing"
     DEAD = "dead"
     ESCAPED = "escaped"
+    CALLED_OFF = "called_off"
+    GAVE_UP = "gave_up"
 
 
 def clamp(value, low=0, high=100):
@@ -144,6 +146,10 @@ class GameState:
         self.sanity = max(0, self.sanity - amount)
         if self.sanity <= 0:
             self.phase = Phase.DEAD
+
+    def give_up(self):
+        if self.phase == Phase.PLAYING:
+            self.phase = Phase.GAVE_UP
 
     def to_dict(self):
         return {
